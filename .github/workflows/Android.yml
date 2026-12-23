@@ -10,20 +10,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Extract project
+        run: |
+          unzip TheLastShelter_AndroidStudio_Project.zip -d project
+          find project -name gradlew -type f
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
-
       - name: Build APK
         run: |
+          cd project/TheLastShelter
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: TheLastShelter-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: project/TheLastShelter/app/build/outputs/apk/debug/*.apk
+          
