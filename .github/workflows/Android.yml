@@ -8,26 +8,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Inspect ZIP
+        run: |
+          unzip -l TheLastShelter_AndroidStudio_Project.zip
 
       - name: Extract project
         run: |
+          mkdir project
           unzip TheLastShelter_AndroidStudio_Project.zip -d project
           find project -name gradlew -type f
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Build APK
         run: |
-          cd project/TheLastShelter
+          GRADLEW=$(find project -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "Gradle wrapper not found"
+            exit 1
+          fi
+          cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: TheLastShelter-APK
-          path: project/TheLastShelter/app/build/outputs/apk/debug/*.apk
+          path: project/**/app/build/outputs/apk/debug/*.apk
           
