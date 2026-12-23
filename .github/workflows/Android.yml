@@ -15,15 +15,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Extract project
+        run: |
+          unzip -o TheLastShelter_AndroidStudio_Project.zip -d project
+          echo "Finding Gradle project..."
+          find project -name settings.gradle -o -name settings.gradle.kts
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: |
+          SETTINGS=$(find project -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle not found"
+            exit 1
+          fi
+          cd "$(dirname "$SETTINGS")"
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: TheLastShelter-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: project/**/app/build/outputs/apk/debug/*.apk
           
